@@ -1,0 +1,265 @@
+/*James Howson (400534637)
+February 5th 2025
+CSS for javascript game*/
+
+/*reset padding/margin*/
+* {
+    padding: 0;
+    margin: 0;
+}
+
+/*intro screen styling*/
+#intro {
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    width: 400px;
+    height: 500px;
+    border: 1px solid black;
+    background-image: url("../Images/flappybirdbg.png");
+    background-position: bottom;
+    margin: auto;
+}
+
+#introcontent {
+    display: flex;
+    flex-direction: column;
+    margin: auto;
+    padding: 50px;
+    align-items: center;
+}
+
+#introtext {
+    font-size: 18px;
+    margin-bottom: 30px;
+}
+
+#Questions {
+    display: flex;
+    gap: 20px;
+}
+
+#colorchoiceselect {
+    display: flex;
+    flex-direction: row;
+    width: 25px;
+    height: 25px;
+    box-sizing: border-box;
+}
+
+#colorchoiceselect button {
+    width: 25px;
+    height: 25px;
+    box-sizing: border-box;
+}
+
+.colorbutton {
+    width: 25px;
+}
+
+#redbutton {
+    background-color: red;
+}
+
+#orangebutton {
+    background-color: orange;
+}
+
+#yellowbutton {
+    background-color: yellow;
+}
+
+#greenbutton {
+    background-color: lime;
+}
+
+#bluebutton {
+    background-color: blue;
+}
+
+#purplebutton {
+    background-color: purple;
+}
+
+#confirmbutton {
+    height: 35px;
+}
+
+
+
+
+
+
+
+/*start screen styling*/
+#start {
+    display: none;
+    flex-direction: column;
+    position: relative;
+    width: 400px;
+    height: 500px;
+    border: 1px solid black;
+    background-image: url("../Images/flappybirdbg.png");
+    background-position: bottom;
+    margin: auto;
+}
+
+#title {
+    display: flex;
+    font-size: 72px;
+    font-family: Courier;
+    text-align: center;
+}
+
+#play {
+    display: flex;
+    background-color: lime;
+    border: 2px black solid;
+    color: white;
+    padding: 15px 40px;
+    font-size: 16px;
+    display: block;
+    margin: auto;
+}
+
+#prevscore {
+    font-family: Courier;
+    text-align: center;
+}
+
+
+
+
+
+
+
+
+
+/*info screen styling*/
+#infoicon {
+    padding: 15px;
+    font-size: 25px;
+    border: black 1px solid;
+    border-radius: 20px;
+    font-family: 'cursive';
+}
+
+#info {
+    display: none;
+    flex-direction: column;
+    position: relative;
+    width: 400px;
+    height: 500px;
+    border: 1px solid black;
+    background-image: url("../Images/flappybirdbg.png");
+    background-position: bottom;
+    margin: auto;
+    text-align: center;
+    font-family: Courier;
+}
+
+#infotitle {
+    font-size: 30px;
+    font-family: Courier;
+}
+
+#controls {
+    margin: auto;
+    font-size: 20px;
+    font-family: Courier;
+}
+
+
+
+
+
+
+
+
+/*background scoreboard*/
+#scoreboard {
+    font-size: 150px;
+    color: black;
+    font-family: Courier;
+    margin-top: 30px;
+    margin-left: 100px;
+    user-select: none;
+}
+
+/*general game container styling*/
+#game {
+    display: none;
+    position: relative;
+    width: 400px;
+    height: 500px;
+    border: 1px solid black;
+    margin: auto;
+    overflow: hidden;
+    background-image: url("../Images/flappybirdbg.png");
+    background-position: bottom;
+
+}
+
+/*pipe styling and animation*/
+#pipe {
+    position: relative;
+    left: 400px;
+    animation: pipe 2s infinite linear;
+    width: 50px;
+    height: 500px
+}
+
+@keyframes pipe {
+    0% {
+        left: 400px
+    }
+
+    100% {
+        left: -50px
+    }
+}
+
+/*hole in pipe styling and animation*/
+#hole {
+    width: 50px;
+    height: 150px;
+    background-color: white;
+    position: absolute;
+    left: 0;
+    top: 0;
+    animation: pipe 2s infinite linear;
+}
+
+
+/*styling for bird sprite*/
+#bird {
+    position: absolute;
+    width: 28px;
+    height: 29px;
+    background-image: url(../Images/flappybird.png);
+    top: 100px;
+    left: 50;
+}
+
+
+
+
+
+
+/*editing pre existing tags*/
+footer {
+    text-align: center;
+    font-size: 10px;
+    user-select: none;
+}
+
+input {
+    width: 150px;
+    height: 30px;
+    text-align: center;
+}
+
+li {
+    list-style: none;
+    font-family: Courier;
+}
