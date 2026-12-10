@@ -1,265 +1,574 @@
 /*James Howson (400534637)
-February 5th 2025
+February 5th 2025, revised December 2026
 CSS for javascript game*/
 
-/*reset padding/margin*/
-* {
+/* ---------- design tokens ---------- */
+:root {
+    --sky: #70c5ce;
+    --ink: #1e3a4c;
+    --page: #173040;
+    --paper: #ffffff;
+    --muted: #5d7584;
+    --danger: #c0392b;
+
+    /* replaced by the player's favourite colour from fb.js */
+    --accent: #6cbf3a;
+    --accent-dark: #4a8a25;
+    --accent-ink: #1e3a4c;
+
+    --font: "Pixelify Sans", "Courier New", Courier, monospace;
+}
+
+/* ---------- reset ---------- */
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+    margin: 0;
     padding: 0;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+html,
+body {
+    height: 100%;
+}
+
+body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 100dvh;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    background: var(--page);
+    color: var(--ink);
+    font-family: var(--font);
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+}
+
+button,
+input {
+    font: inherit;
+    color: inherit;
+}
+
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+
+/* ---------- the game frame ---------- */
+/* 9:16 portrait, as large as the window allows, leaving room for the footer */
+.stage {
+    position: relative;
+    width: min(100vw, calc((100vh - 36px) * 9 / 16), 540px);
+    width: min(100vw, calc((100dvh - 36px) * 9 / 16), 540px);
+    aspect-ratio: 9 / 16;
+    overflow: hidden;
+    background: var(--sky);
+    border-radius: 6px;
+    box-shadow: 0 0 0 3px var(--ink), 0 18px 40px rgb(0 0 0 / 0.35);
+    container-type: inline-size;
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+#canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    cursor: pointer;
+}
+
+footer {
+    color: #9fb8c6;
+    font-size: 12px;
+    letter-spacing: 0.02em;
+    user-select: none;
+}
+
+@media (max-width: 540px) {
+    .stage {
+        border-radius: 0;
+        box-shadow: none;
+    }
+}
+
+/* ---------- screens (overlays inside the frame) ---------- */
+.screen {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5cqw;
+    padding: 18cqw 7cqw 22cqw;
+    font-size: 4.4cqw;
+    line-height: 1.35;
+}
+
+.screen-passive {
+    pointer-events: none;
+}
+
+.screen-dim {
+    background: rgb(23 48 64 / 0.45);
+}
+
+/* ---------- panels ---------- */
+.panel {
+    width: 100%;
+    max-width: 82cqw;
+    display: flex;
+    flex-direction: column;
+    gap: 3.6cqw;
+    padding: 5.5cqw;
+    background: var(--paper);
+    border: 3px solid var(--ink);
+    border-radius: 4cqw;
+    box-shadow: 0 1.6cqw 0 var(--ink);
+    animation: panel-in 180ms ease-out;
+}
+
+.panel-title {
+    font-size: 7cqw;
+    font-weight: 700;
+    line-height: 1.1;
+}
+
+.lede,
+.note {
+    max-width: 34ch;
+}
+
+.note {
+    color: var(--muted);
+    font-size: 3.6cqw;
+}
+
+@keyframes panel-in {
+    from {
+        transform: translateY(3cqw) scale(0.97);
+        opacity: 0;
+    }
+}
+
+/* ---------- outlined logo type ---------- */
+.logo {
+    display: flex;
+    align-items: center;
+    gap: 3.5cqw;
+    color: #fff;
+    font-size: 15cqw;
+    font-weight: 700;
+    line-height: 0.92;
+    letter-spacing: 0.01em;
+    -webkit-text-stroke: 2.6cqw var(--ink);
+    paint-order: stroke fill;
+    text-shadow: 0 2.2cqw 0 var(--ink);
+    animation: panel-in 220ms ease-out;
+}
+
+.logo span {
+    text-shadow: 0 2.2cqw 0 var(--ink), 0 2.2cqw 0 var(--accent);
+}
+
+.logo-small {
+    font-size: 11cqw;
+    -webkit-text-stroke-width: 2cqw;
+    text-shadow: 0 1.6cqw 0 var(--ink);
+}
+
+.logo-bird {
+    width: 15cqw;
+    height: auto;
+    image-rendering: pixelated;
+    filter: drop-shadow(0 1.2cqw 0 var(--ink));
+    animation: bob 1.4s ease-in-out infinite;
+}
+
+@keyframes bob {
+    50% {
+        transform: translateY(-2cqw) rotate(-6deg);
+    }
+}
+
+/* ---------- buttons ---------- */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 12cqw;
+    padding: 0 5cqw;
+    border: 3px solid var(--ink);
+    border-radius: 3cqw;
+    background: var(--paper);
+    box-shadow: 0 1.2cqw 0 var(--ink);
+    font-size: 4.6cqw;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 60ms, box-shadow 60ms, background-color 150ms;
+}
+
+.btn:active {
+    transform: translateY(0.9cqw);
+    box-shadow: 0 0.3cqw 0 var(--ink);
+}
+
+.btn-primary {
+    background: var(--accent);
+    color: var(--accent-ink);
+}
+
+.btn-primary:hover {
+    background: var(--accent-dark);
+    color: #fff;
+}
+
+.btn-big {
+    min-height: 15cqw;
+    font-size: 6.4cqw;
+}
+
+.btn-quiet {
+    min-height: 10cqw;
+    border-width: 2px;
+    box-shadow: none;
+    font-size: 3.8cqw;
+    font-weight: 600;
+}
+
+.btn-quiet:hover {
+    background: #eef6f7;
+}
+
+.btn-quiet:active {
+    transform: translateY(0.4cqw);
+    box-shadow: none;
+}
+
+.button-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 3cqw;
+}
+
+.panel.button-stack {
+    max-width: 62cqw;
+}
+
+/* small round buttons in the corner */
+.hud {
+    position: absolute;
+    top: 3.5cqw;
+    right: 3.5cqw;
+    z-index: 5;
+    display: flex;
+    gap: 2.5cqw;
+}
+
+.icon-btn {
+    display: grid;
+    place-items: center;
+    width: 11cqw;
+    height: 11cqw;
+    border: 3px solid var(--ink);
+    border-radius: 50%;
+    background: rgb(255 255 255 / 0.9);
+    box-shadow: 0 0.9cqw 0 var(--ink);
+    cursor: pointer;
+}
+
+.icon-btn:active {
+    transform: translateY(0.6cqw);
+    box-shadow: 0 0.3cqw 0 var(--ink);
+}
+
+.icon-btn svg {
+    width: 58%;
+    height: 58%;
+    fill: var(--ink);
+}
+
+.icon-btn .wave {
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 2.2;
+    stroke-linecap: round;
+}
+
+.icon-btn .icon-muted,
+.icon-btn[aria-pressed="true"] .icon-sound {
+    display: none;
+}
+
+.icon-btn[aria-pressed="true"] .icon-muted {
+    display: block;
+}
+
+/* ---------- focus ---------- */
+:focus-visible {
+    outline: 3px solid var(--ink);
+    outline-offset: 3px;
+}
+
+.btn:focus-visible,
+.icon-btn:focus-visible {
+    outline-color: #fff;
+    box-shadow: 0 0 0 6px var(--ink);
+}
+
+/* ---------- player setup form ---------- */
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: 1.4cqw;
+    border: 0;
+}
+
+.field label,
+.field legend {
+    font-weight: 600;
+}
+
+.field legend {
+    margin-bottom: 1.4cqw;
+}
+
+.hint {
+    color: var(--muted);
+    font-weight: 400;
+}
+
+input[type="text"] {
+    width: 100%;
+    height: 11cqw;
+    padding: 0 3cqw;
+    border: 3px solid var(--ink);
+    border-radius: 2.5cqw;
+    background: #f4fafb;
+    font-size: 4.6cqw;
+    user-select: text;
+    -webkit-user-select: text;
+}
+
+input[type="text"]:focus-visible {
+    outline: none;
+    background: #fff;
+    box-shadow: 0 0 0 3px var(--accent);
+}
+
+input[aria-invalid="true"] {
+    border-color: var(--danger);
+}
+
+.error {
+    min-height: 1.2em;
+    margin-top: -0.4cqw;
+    color: var(--danger);
+    font-size: 3.5cqw;
+}
+
+.error:empty {
+    min-height: 0;
     margin: 0;
 }
 
-/*intro screen styling*/
-#intro {
+.swatches {
     display: flex;
-    flex-direction: column;
+    justify-content: space-between;
+    gap: 2cqw;
+}
+
+.swatch {
     position: relative;
-    width: 400px;
-    height: 500px;
-    border: 1px solid black;
-    background-image: url("../Images/flappybirdbg.png");
-    background-position: bottom;
-    margin: auto;
+    flex: 1;
+    max-width: 11cqw;
+    aspect-ratio: 1;
+    cursor: pointer;
 }
 
-#introcontent {
-    display: flex;
-    flex-direction: column;
-    margin: auto;
-    padding: 50px;
-    align-items: center;
+.swatch input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
 }
 
-#introtext {
-    font-size: 18px;
-    margin-bottom: 30px;
-}
-
-#Questions {
-    display: flex;
-    gap: 20px;
-}
-
-#colorchoiceselect {
-    display: flex;
-    flex-direction: row;
-    width: 25px;
-    height: 25px;
-    box-sizing: border-box;
-}
-
-#colorchoiceselect button {
-    width: 25px;
-    height: 25px;
-    box-sizing: border-box;
-}
-
-.colorbutton {
-    width: 25px;
-}
-
-#redbutton {
-    background-color: red;
-}
-
-#orangebutton {
-    background-color: orange;
-}
-
-#yellowbutton {
-    background-color: yellow;
-}
-
-#greenbutton {
-    background-color: lime;
-}
-
-#bluebutton {
-    background-color: blue;
-}
-
-#purplebutton {
-    background-color: purple;
-}
-
-#confirmbutton {
-    height: 35px;
-}
-
-
-
-
-
-
-
-/*start screen styling*/
-#start {
-    display: none;
-    flex-direction: column;
-    position: relative;
-    width: 400px;
-    height: 500px;
-    border: 1px solid black;
-    background-image: url("../Images/flappybirdbg.png");
-    background-position: bottom;
-    margin: auto;
-}
-
-#title {
-    display: flex;
-    font-size: 72px;
-    font-family: Courier;
-    text-align: center;
-}
-
-#play {
-    display: flex;
-    background-color: lime;
-    border: 2px black solid;
-    color: white;
-    padding: 15px 40px;
-    font-size: 16px;
+.swatch span {
     display: block;
-    margin: auto;
+    width: 100%;
+    height: 100%;
+    border: 3px solid var(--ink);
+    border-radius: 50%;
+    background: var(--c);
+    box-shadow: 0 0.8cqw 0 var(--ink);
+    transition: transform 100ms;
 }
 
-#prevscore {
-    font-family: Courier;
+.swatch input:checked + span {
+    transform: translateY(-1cqw) scale(1.08);
+    box-shadow: 0 0 0 3px #fff, 0 0 0 6px var(--ink);
+}
+
+.swatch input:focus-visible + span {
+    outline: 3px dashed var(--ink);
+    outline-offset: 5px;
+}
+
+/* ---------- menu ---------- */
+.menu-panel {
     text-align: center;
 }
 
-
-
-
-
-
-
-
-
-/*info screen styling*/
-#infoicon {
-    padding: 15px;
-    font-size: 25px;
-    border: black 1px solid;
-    border-radius: 20px;
-    font-family: 'cursive';
+.greeting {
+    font-size: 5cqw;
+    font-weight: 600;
 }
 
-#info {
-    display: none;
+.best-line {
+    color: var(--muted);
+}
+
+.best-line strong {
+    color: var(--ink);
+    font-size: 6cqw;
+    margin-left: 1cqw;
+}
+
+.menu-links {
+    display: flex;
+    gap: 2.5cqw;
+}
+
+.menu-links .btn {
+    flex: 1;
+    padding: 0 2cqw;
+}
+
+/* ---------- info ---------- */
+.controls {
+    display: flex;
     flex-direction: column;
-    position: relative;
-    width: 400px;
-    height: 500px;
-    border: 1px solid black;
-    background-image: url("../Images/flappybirdbg.png");
-    background-position: bottom;
-    margin: auto;
+    gap: 1.6cqw;
+}
+
+.controls div {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 3cqw;
+    padding-bottom: 1.6cqw;
+    border-bottom: 2px dashed #cfe0e4;
+}
+
+.controls dt {
+    font-weight: 600;
+}
+
+.controls dd {
+    text-align: right;
+}
+
+kbd {
+    display: inline-block;
+    min-width: 1.9em;
+    padding: 0 0.4em;
+    border: 2px solid var(--ink);
+    border-radius: 0.35em;
+    border-bottom-width: 4px;
+    background: #fff;
+    color: var(--ink);
+    font: inherit;
+    font-size: 0.86em;
+    font-weight: 600;
     text-align: center;
-    font-family: Courier;
 }
 
-#infotitle {
-    font-size: 30px;
-    font-family: Courier;
+/* ---------- ready hint ---------- */
+#ready {
+    justify-content: flex-end;
+    padding-bottom: 34cqw;
 }
 
-#controls {
-    margin: auto;
-    font-size: 20px;
-    font-family: Courier;
+.ready-hint {
+    padding: 2.2cqw 4.5cqw;
+    border: 3px solid var(--ink);
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.92);
+    box-shadow: 0 1cqw 0 var(--ink);
+    font-size: 4.2cqw;
+    font-weight: 600;
+    animation: hint-pulse 1.2s ease-in-out infinite;
 }
 
-
-
-
-
-
-
-
-/*background scoreboard*/
-#scoreboard {
-    font-size: 150px;
-    color: black;
-    font-family: Courier;
-    margin-top: 30px;
-    margin-left: 100px;
-    user-select: none;
-}
-
-/*general game container styling*/
-#game {
-    display: none;
-    position: relative;
-    width: 400px;
-    height: 500px;
-    border: 1px solid black;
-    margin: auto;
-    overflow: hidden;
-    background-image: url("../Images/flappybirdbg.png");
-    background-position: bottom;
-
-}
-
-/*pipe styling and animation*/
-#pipe {
-    position: relative;
-    left: 400px;
-    animation: pipe 2s infinite linear;
-    width: 50px;
-    height: 500px
-}
-
-@keyframes pipe {
-    0% {
-        left: 400px
-    }
-
-    100% {
-        left: -50px
+@keyframes hint-pulse {
+    50% {
+        transform: scale(1.04);
     }
 }
 
-/*hole in pipe styling and animation*/
-#hole {
-    width: 50px;
-    height: 150px;
-    background-color: white;
-    position: absolute;
-    left: 0;
-    top: 0;
-    animation: pipe 2s infinite linear;
-}
-
-
-/*styling for bird sprite*/
-#bird {
-    position: absolute;
-    width: 28px;
-    height: 29px;
-    background-image: url(../Images/flappybird.png);
-    top: 100px;
-    left: 50;
-}
-
-
-
-
-
-
-/*editing pre existing tags*/
-footer {
-    text-align: center;
-    font-size: 10px;
-    user-select: none;
-}
-
-input {
-    width: 150px;
-    height: 30px;
+/* ---------- game over ---------- */
+.results {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
     text-align: center;
 }
 
-li {
-    list-style: none;
-    font-family: Courier;
+.results div + div {
+    border-left: 2px dashed #cfe0e4;
+}
+
+.result-label {
+    display: block;
+    color: var(--muted);
+}
+
+.results strong {
+    display: block;
+    font-size: 12cqw;
+    line-height: 1.05;
+}
+
+.badge {
+    align-self: center;
+    padding: 1cqw 4cqw;
+    border: 3px solid var(--ink);
+    border-radius: 999px;
+    background: var(--accent);
+    color: var(--accent-ink);
+    font-weight: 700;
+    animation: badge-pop 420ms cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+@keyframes badge-pop {
+    from {
+        transform: scale(0.3) rotate(-8deg);
+        opacity: 0;
+    }
+}
+
+/* ---------- reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+
+    *,
+    *::before,
+    *::after {
+        animation: none !important;
+        transition: none !important;
+    }
 }
